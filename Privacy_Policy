@@ -1,0 +1,218 @@
+# Privacy Policy — Walking-Aware Messenger
+
+**Effective:** 05/01/2026
+**Version:** 1.0
+
+
+---
+
+## TL;DR
+
+Walking-Aware Messenger is built around one promise: **your camera frames never leave
+your device**. The app reads your existing SMS/MMS history from your phone's system
+messaging database to show you a unified inbox. It does not transmit your messages,
+contacts, or camera frames to any server we control. We do not run a backend.
+
+The only off-device data flow that can occur is voice dictation falling back to
+Google's cloud speech recognizer on Android versions older than 12, when no
+on-device speech model is installed — and even that is a system-level service we
+do not see or control.
+
+---
+
+## 1. Who we are
+
+Walking-Aware Messenger ("the app", "we") is published by **[YOUR LEGAL NAME OR
+COMPANY]** ("we", "us"). You can reach us at **[YOUR CONTACT EMAIL]**.
+
+The app is a default Android messaging client that displays a live rear-camera view
+behind the messaging interface so users can see what's in front of them while
+texting.
+
+---
+
+## 2. What data the app accesses
+
+### 2.1 Permissions we request
+
+| Permission | Why | Off-device transmission? |
+|---|---|---|
+| `CAMERA` | Display the live rear-camera view as the app's background | **No.** Frames stay entirely on-device. |
+| `RECORD_AUDIO` | Voice dictation in the message compose field | **Sometimes.** On Android 12+ with an on-device speech model installed, audio stays local. On older Android or when no on-device model exists, audio may be processed by Google's cloud speech recognizer (Google's system service, not ours). |
+| `READ_SMS`, `RECEIVE_SMS`, `SEND_SMS`, `WRITE_SMS`, `RECEIVE_MMS`, `RECEIVE_WAP_PUSH` | Send and receive text messages as the user's default messaging app | **No.** SMS/MMS travel through your carrier's network, the same as any messaging app. We don't proxy or copy them. |
+| `READ_CONTACTS` | Resolve phone numbers to display names in your inbox | **No.** Lookups happen locally against your device's Contacts database. |
+| `READ_PHONE_STATE` | Detect available SIMs for dual-SIM devices | **No.** |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Show offline banner; detect network capacity for MMS sending | **Limited.** Used for connectivity checks. The app does not send your message content to our servers because we do not have servers. |
+| `POST_NOTIFICATIONS` (Android 13+) | Show notifications for incoming messages | n/a |
+| `VIBRATE` | Tactile feedback on send/receive/warnings | n/a |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CAMERA` | Keep the camera bound while the app is in the foreground | n/a |
+
+### 2.2 Camera frames
+
+- Camera frames are accessed live for two purposes:
+  1. **Display.** Frames are rendered to the screen via Android's `PreviewView`. Compose
+     UI (your messages) is layered on top.
+  2. **On-device analysis.** Each frame is sampled at 30Hz to compute average
+     brightness (used for the dynamic scrim opacity) and pixel-distribution entropy
+     (used to detect when the lens is covered).
+- Frames are **never persisted to disk**.
+- Frames are **never transmitted off-device**.
+- The app sets `FLAG_SECURE` on activities while the camera is active, which
+  prevents Android from including the camera feed in app-switcher thumbnails or
+  screenshots.
+
+### 2.3 SMS, MMS, and contact data
+
+- The app reads existing SMS, MMS, and contact data from Android's system providers
+  (`Telephony`, `ContactsContract`) — the same providers used by every messaging
+  app on the device.
+- A local cache of conversations and messages is stored in the app's private Room
+  database for performance (so we don't re-query the system providers on every
+  scroll). This cache lives entirely in the app's sandboxed storage.
+- We do not transmit your messages or contacts to any server.
+- When you send a message, it goes through your phone carrier's SMS/MMS network,
+  exactly the same as any other messaging app.
+- When you delete a conversation in our app, only the local cache row is removed.
+  The original messages in the system Telephony provider are unaffected.
+
+### 2.4 Voice dictation
+
+- When you tap the microphone button in the compose bar, the app uses Android's
+  `SpeechRecognizer` API.
+- We request the **on-device** recognizer when available (`EXTRA_PREFER_OFFLINE`,
+  Android 12+).
+- When the on-device recognizer isn't available, audio is processed by your
+  device's default speech recognition service. On most Android phones, that is
+  Google's cloud speech service. Audio is sent to Google, transcribed, and the
+  result is returned to the app. **We do not see, log, or store this audio.** The
+  cloud-fallback behavior is governed by your device's voice-input settings, not
+  by us.
+- We do not record audio outside of active dictation. The microphone is only
+  engaged while the recognizer is listening.
+
+### 2.5 Sensors
+
+- The app reads accelerometer data via Android's `SensorManager` to detect when
+  the phone is held flat (camera pointing at the ground). This data is processed
+  on-device and used only to display a "Lift phone to see ahead" prompt.
+
+### 2.6 Network
+
+- The app makes no network requests for telemetry, analytics, crash reporting,
+  user identification, or message routing.
+- The only network usage is incidental — for example, Android's MMS subsystem
+  uses your carrier's data network to send/receive multimedia messages, and
+  voice dictation may use Google's speech service as described above.
+
+---
+
+## 3. What data we share or sell
+
+**We do not share or sell any of your data.**
+
+- We do not have an analytics provider.
+- We do not have advertising partners.
+- We do not have a backend server.
+- We do not have a database of users.
+- We do not run A/B tests on your data.
+- The app's "Share usage telemetry" toggle is **off by default**. If we ever add
+  an opt-in telemetry path, this policy will be updated to describe what is
+  collected and how it is processed, with at least 30 days' notice.
+
+---
+
+## 4. Children's privacy
+
+The app is intended for users 13 years or older. We do not knowingly collect
+information from children under 13. If you believe a child has used the app and
+provided information you'd like reviewed, contact us at **[YOUR CONTACT EMAIL]**.
+
+---
+
+## 5. Your rights
+
+Because we do not collect or store your data on our servers, there is generally
+no data we can export or delete on request. The data within the app lives
+entirely on your device:
+
+- **Export:** all messages remain in Android's system Telephony provider, which
+  most Android backup services already include.
+- **Delete:** uninstalling the app removes its local cache and all settings. Your
+  underlying SMS history in the system Telephony provider is unaffected.
+- **Disable a permission:** Android's Settings → Apps → Walking-Aware Messenger →
+  Permissions lets you revoke any permission individually. The app gracefully
+  degrades (e.g., camera permission revoked → messaging-only mode).
+
+If you are in the EU/EEA, UK, or California (CCPA), your rights to access,
+correct, delete, restrict processing, object to processing, and data portability
+all apply — but for the reasons above, the practical mechanism for exercising
+them is via the device's own controls. We will respond to written requests at
+**[YOUR CONTACT EMAIL]** within 30 days.
+
+---
+
+## 6. Data retention
+
+Data lives on your device until you remove it. Specifically:
+
+- **Local Room cache:** retained until you uninstall the app or delete a
+  conversation in-app.
+- **System SMS/MMS:** retained per your device's defaults; not affected by us.
+- **Settings:** retained in app sandbox storage; cleared by uninstalling or by
+  using the in-app "Reset all to defaults" action.
+- **Recovery queue (raw SMS PDUs):** entries older than 7 days that have been
+  successfully processed are pruned automatically.
+
+---
+
+## 7. Security
+
+- The app uses Android's standard sandbox model. Other apps on the device cannot
+  read our local cache.
+- The app does not implement transport-layer encryption for SMS, because SMS
+  itself does not support encryption — that's a property of the protocol, not our
+  app. Your messages are visible to your carrier as they always have been.
+- Voice dictation when falling back to cloud speech uses HTTPS as provided by
+  the system service.
+- We set `FLAG_SECURE` on activities while the camera is active to prevent
+  thumbnail leakage in Android Recents.
+
+---
+
+## 8. Changes to this policy
+
+We will post any changes to this policy at the URL where you found this
+document. Material changes will be announced via an in-app notification at next
+launch.
+
+---
+
+## 9. Contact
+
+Questions, concerns, or requests:
+
+**[YOUR CONTACT EMAIL]**
+**[YOUR LEGAL NAME OR COMPANY]**
+**[YOUR MAILING ADDRESS — required in some jurisdictions]**
+
+---
+
+## Appendix A — Google Play Data safety mapping
+
+For the Play Console "Data safety" section, here are the inputs:
+
+| Data type | Collected? | Shared? | Optional? | Purpose |
+|---|---|---|---|---|
+| Personal info → Name | Yes (read) | No | Optional (READ_CONTACTS can be denied) | App functionality |
+| Personal info → Phone number | Yes (read) | No | Required (cannot send/receive without) | App functionality |
+| Messages → SMS | Yes (read/write) | No | Required | App functionality |
+| Messages → MMS | Yes (read/write) | No | Required | App functionality |
+| Photos & videos → Photos | Yes (when user attaches) | No | Optional | User-initiated MMS attachment |
+| Audio → Voice/sound recordings | Yes (during dictation only) | Sometimes (system speech recognizer fallback) | Optional (RECORD_AUDIO can be denied) | App functionality (voice dictation) |
+| Device IDs | No | No | n/a | n/a |
+| Crash logs | No | No | n/a | n/a |
+| Diagnostics | No | No | n/a | n/a |
+
+**Encryption in transit:** Yes for voice dictation cloud fallback (HTTPS). N/A for SMS.
+
+**Data deletion request mechanism:** Yes — via in-app "Delete conversation" + uninstall.
